@@ -31,7 +31,7 @@ jobs:
           git diff --cached --quiet || git commit -m "Update anime catalogue"
           # Other commits (for example site fixes) may land while the API lookup runs.
           for attempt in 1 2 3 4 5; do
-            git pull --rebase origin main
+            git pull --rebase -X theirs origin main
             if git push; then
               exit 0
             fi
