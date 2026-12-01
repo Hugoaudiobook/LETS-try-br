@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f6f7f3">
+  <meta name="theme-color" content="#f6f7f3" id="themeColor">
   <title>Brazilian Portuguese Anime Database</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,7 +13,7 @@
       <span class="flag" aria-hidden="true">🇧🇷</span>
       <span><strong>Brazilian Portuguese Anime</strong><small>Find your next dub to watch</small></span>
     </a>
-    <div class="stats" id="stats">Loading catalogue…</div>
+    <div class="header-actions"><div class="stats" id="stats">Loading catalogue…</div><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾ <span>Dark mode</span></button></div>
   </header>
 
   <main class="shell">
@@ -34,6 +34,7 @@
       <button id="clear" class="clear-button" type="button">Reset</button>
     </section>
 
+    <div class="workspace">
     <details class="filter-panel" id="filterPanel">
       <summary><span class="filter-title"><span aria-hidden="true">☷</span> Filters</span><span class="filter-summary">Genres, studios, format, decade and more</span><span class="chevron" aria-hidden="true">⌄</span></summary>
       <div class="filter-content">
@@ -61,19 +62,30 @@
       </div>
     </details>
 
+    <section class="catalogue-main">
     <nav class="tabs" aria-label="Catalogue views">
       <button class="tab active" data-tab="complete" type="button">Complete catalogue</button>
       <button class="tab" data-tab="incomplete" type="button">Needs more data</button>
     </nav>
     <div class="results-bar">
       <strong id="count">Loading…</strong>
+      <label class="load-mode-label">Display <select id="loadMode" aria-label="Choose pagination or endless scrolling"><option value="pages">Pages · 25 at a time</option><option value="endless">Endless scroll</option></select></label>
       <span class="page-size">25 titles per page</span>
       <div class="pager"><button id="prev" type="button" aria-label="Previous page">‹</button><span id="page">1 / 1</span><button id="next" type="button" aria-label="Next page">›</button></div>
     </div>
     <section id="grid" class="grid" aria-live="polite"></section>
+    <div id="scrollSentinel" class="scroll-sentinel" aria-hidden="true"></div>
     <div id="empty" class="empty" hidden>No anime match these filters. Try removing one or two filters.</div>
     <div class="results-bar bottom-bar"><strong id="bottomCount">End of results</strong><div class="pager"><button id="bottomPrev" type="button" aria-label="Previous page">‹</button><span id="bottomPage">1 / 1</span><button id="bottomNext" type="button" aria-label="Next page">›</button></div></div>
+    </section>
+    </div>
   </main>
+  <nav class="mobile-nav" aria-label="Quick catalogue views">
+    <button type="button" class="mobile-nav-button active" data-watch-view="all"><span>⌂</span>Catalogue</button>
+    <button type="button" class="mobile-nav-button" data-watch-view="mylist"><span>▤</span>My list</button>
+    <button type="button" class="mobile-nav-button" data-watch-view="favourites"><span>★</span>Favourites</button>
+    <button type="button" class="mobile-nav-button" data-open-filters><span>☷</span>Filters</button>
+  </nav>
 
   <dialog id="details"><button id="closeDetails" class="close" type="button" aria-label="Close">×</button><div id="detailsContent"></div></dialog>
   <footer>Dub data © MyDubList — CC BY 4.0 · Metadata © AniList · Independent fork</footer>
