@@ -153,7 +153,7 @@ def main():
             # Enrich gaps in AniList with the MAL-compatible catalogue.
             needs_fallback = (
                 not english or not start_year or episodes is None or duration is None
-                or not genres or average_score is None or not studios
+                or not genres or average_score is None
             )
             fallback = None
             if needs_fallback:
@@ -162,7 +162,7 @@ def main():
             if fallback:
                 english = english or fallback.get("title_english")
                 start = (fallback.get("aired") or {}).get("from") or ""
-                year_match = re.match(r"(\\d{4})", str(start))
+                year_match = re.match(r"(\d{4})", str(start))
                 fallback_year = int(year_match.group(1)) if year_match else fallback.get("year")
                 start_year = start_year or (fallback_year if isinstance(fallback_year, int) else None)
                 episodes = episodes if episodes is not None else fallback.get("episodes")
