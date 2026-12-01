@@ -11,6 +11,9 @@ on:
     - cron: "30 4 * * *"
 permissions:
   contents: write
+concurrency:
+  group: catalogue-build
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,5 +30,13 @@ jobs:
           git add site/data/anime.json
           git diff --cached --quiet || git commit -m "Update anime catalogue"
           # Other commits (for example site fixes) may land while the API lookup runs.
-          git pull --rebase origin main
-          git push
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push; then
+              exit 0
+            fi
+            echo "Push raced with another catalogue or site commit; retry $attempt/5"
+            sleep $((attempt * 2))
+          done
+          echo "Could not push catalogue after 5 attempts"
+          exit 1
