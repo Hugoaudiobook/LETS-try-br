@@ -46,7 +46,7 @@ function render(){
  $("count").textContent=filtered.length.toLocaleString()+" anime";
  $("empty").hidden=!!filtered.length;$("grid").innerHTML=slice.map(card).join("");bindCards();syncPager(pages);
  if(observer)observer.disconnect();
- if(endless&&visibleCount<filtered.length&&"IntersectionObserver"in window)observer.observe($("scrollSentinel"));
+ if(observer&&endless&&visibleCount<filtered.length)observer.observe($("scrollSentinel"));
  if(typeof language!=="undefined")translatePage(language);
 }
 function loadMore(){
