@@ -16,7 +16,7 @@ DUB = ROOT / "dubs/confidence/low/dubbed_portuguese.json"
 OUT = ROOT / "site/data/anime.json"
 ANILIST_API = "https://graphql.anilist.co"
 TENRAI_API = "https://api.tenrai.org/v1"
-ANILIST_QUERY = """query($ids:[Int]){Page(page:1,perPage:50){media(idMal_in:$ids,type:ANIME){id idMal title{romaji english native} synonyms startDate{year} seasonYear episodes duration genres format status averageScore popularity coverImage{large}}}}"""
+ANILIST_QUERY = """query($ids:[Int]){Page(page:1,perPage:50){media(idMal_in:$ids,type:ANIME){id idMal title{romaji english native} synonyms startDate{year} seasonYear episodes nextAiringEpisode{episode} duration genres format status averageScore popularity coverImage{large}}}}"""
 
 
 def post_anilist(ids):
@@ -96,6 +96,9 @@ def tenrai_record(mal_id, data):
     image_set = images.get("jpg") or images.get("webp") or {}
     score = data.get("score")
     members = data.get("members")
+    episodes_aired = data.get("episodes_aired") or data.get("episodesAired") or data.get("episodes_aired_count")
+    if not isinstance(episodes_aired, int):
+        episodes_aired = None
 
     return {
         "malId": mal_id,
@@ -105,6 +108,7 @@ def tenrai_record(mal_id, data):
         "synonyms": data.get("title_synonyms") or [],
         "year": year,
         "episodes": data.get("episodes"),
+        "episodesAired": episodes_aired,
         "duration": duration_minutes(data.get("duration")),
         "genres": genres,
         "primaryGenre": genres[0] if genres else None,
@@ -146,6 +150,11 @@ def main():
                 "synonyms": item.get("synonyms") or [],
                 "year": (item.get("startDate") or {}).get("year") or item.get("seasonYear"),
                 "episodes": item.get("episodes"),
+                "episodesAired": (
+                    max(0, item["nextAiringEpisode"]["episode"] - 1)
+                    if item.get("status") == "RELEASING" and item.get("nextAiringEpisode")
+                    else None
+                ),
                 "duration": item.get("duration"),
                 "genres": genres,
                 "primaryGenre": genres[0] if genres else None,
