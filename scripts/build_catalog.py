@@ -197,6 +197,7 @@ def main():
                 "genres": genres,
                 "primaryGenre": genres[0] if genres else None,
                 "studios": studios,
+                "themes": [t.get("name") for t in (fallback.get("themes") or []) if isinstance(t, dict) and t.get("name")] if fallback else [],
                 "format": item.get("format"),
                 "status": item.get("status"),
                 "averageScore": average_score,
