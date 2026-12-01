@@ -141,3 +141,8 @@ html[data-theme="dark"] dialog{background:var(--white);color:var(--ink)}
 html[data-theme="dark"] dialog::backdrop{background:#000b}
 html[data-theme="dark"] .mobile-nav{box-shadow:0 -5px 20px #0003}
 @media(prefers-reduced-motion:reduce){.filter-panel{transition:none}}
+
+.load-more{display:block;margin:10px auto 22px;padding:11px 20px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+.load-more:hover{border-color:var(--green);color:var(--green)}
+.load-more[hidden]{display:none}
+@media(max-width:760px){.load-more{width:100%;margin:12px auto 18px;padding:13px}}
