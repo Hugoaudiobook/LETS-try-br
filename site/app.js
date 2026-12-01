@@ -45,6 +45,7 @@ function render(){
  $("empty").hidden=!!filtered.length;$("grid").innerHTML=slice.map(card).join("");bindCards();syncPager(pages);
  if(observer)observer.disconnect();
  if(endless&&visibleCount<filtered.length&&"IntersectionObserver"in window)observer.observe($("scrollSentinel"));
+ if(typeof language!=="undefined")translatePage(language);
 }
 function loadMore(){
  if(val("loadMode")!=="endless"||visibleCount>=filtered.length)return;
@@ -64,6 +65,7 @@ function openDetails(id){
  const a=anime.find(x=>x.malId===id);if(!a)return;const ep=episodeCount(a),w=watch(id);
  $("detailsContent").innerHTML='<div class="detailHead">'+(a.cover?'<img src="'+esc(a.cover)+'" alt="">':"")+'<div><h2>'+esc(a.titleEnglish||a.titleRomaji||"Unknown title")+'</h2><p class="native">'+esc(a.titleNative||a.titleRomaji||"")+'</p><p>'+[a.year,formatLabel(a.format),statusLabel(a.status)].filter(Boolean).map(esc).join(" · ")+'</p></div></div><dl><dt>Episodes</dt><dd>'+(ep==null?"Unknown":ep+(a.status==="RELEASING"?"*":""))+'</dd><dt>Episode duration</dt><dd>'+(a.duration?a.duration+" minutes":"Unknown")+'</dd><dt>Genres</dt><dd>'+esc((a.genres||[]).join(", ")||"Unknown")+'</dd><dt>Studios</dt><dd>'+esc((a.studios||[]).join(", ")||"Unknown")+'</dd><dt>Themes / tags</dt><dd>'+esc((a.themes||[]).join(", ")||"Unknown")+'</dd><dt>Rating</dt><dd>'+(a.averageScore!=null?(a.averageScore/10).toFixed(1)+" / 10":"Unknown")+'</dd><dt>Popularity</dt><dd>'+(a.popularity!=null?a.popularity.toLocaleString():"Unknown")+'</dd><dt>MAL ID</dt><dd>'+esc(a.malId)+'</dd><dt>AniList ID</dt><dd>'+esc(a.anilistId||"Unknown")+'</dd></dl><section class="watch-controls"><h3>Your watchlist</h3><label for="watchStatus">Status</label><select id="watchStatus"><option value="">Not added</option><option value="planned" '+(w.status==="planned"?"selected":"")+'>Planned</option><option value="watched" '+(w.status==="watched"?"selected":"")+'>Watched</option></select><button id="favouriteToggle" type="button" class="'+(w.favourite?"selected":"")+'">'+(w.favourite?"★ Favourite":"☆ Add favourite")+'</button><p class="hint">Saved only in this browser on this device.</p></section>';
  if(!$("details").open)$("details").showModal();
+ if(typeof language!=="undefined")translatePage(language);
  $("watchStatus").onchange=e=>{saveWatch(id,{status:e.target.value});render();openDetails(id)};
  $("favouriteToggle").onclick=()=>{saveWatch(id,{favourite:!watch(id).favourite});render();openDetails(id)};
 }
