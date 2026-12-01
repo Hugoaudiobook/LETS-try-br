@@ -5,6 +5,10 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/deploy-pages.yml"
+  workflow_run:
+    workflows: ["Build catalogue"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
