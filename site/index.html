@@ -38,8 +38,9 @@
     <details class="filter-panel" id="filterPanel">
       <summary><span class="filter-title"><span aria-hidden="true">☷</span> Filters</span><span class="filter-summary">Genres, studios, format, decade and more</span><span class="chevron" aria-hidden="true">⌄</span></summary>
       <div class="filter-content">
-        <section class="filter-group">
-          <h2>Categories</h2>
+        <details class="filter-group filter-subpanel" open>
+          <summary><h2>Categories</h2><span class="sub-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="filter-group-content">
           <div class="filter-grid category-grid">
             <div class="genre-field"><span class="field-label" id="genreLabel">Genres</span><div id="genre" class="genre-chips" role="group" aria-labelledby="genreLabel"></div></div>
             <label>Genre matching <select id="genreMode"><option value="any">Any selected genre</option><option value="all">All selected genres</option></select></label>
@@ -49,16 +50,19 @@
             <label>My watchlist <select id="watchFilter"><option value="all">All anime</option><option value="mylist">My list</option><option value="planned">Planned</option><option value="watched">Watched</option><option value="favourites">Favourites</option></select></label>
           </div>
           <p class="helper">Click genres to toggle them on or off. Select multiple genres to combine them.</p>
-        </section>
-        <section class="filter-group">
-          <h2>Release and length</h2>
+          </div>
+        </details>
+        <details class="filter-group filter-subpanel" open>
+          <summary><h2>Release and length</h2><span class="sub-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="filter-group-content">
           <div class="filter-grid range-grid">
             <label>Decade <select id="decade"><option value="">All decades</option></select></label>
             <label>Year <span class="range-inputs"><input id="yearMin" type="number" placeholder="From" aria-label="Year from"><span>to</span><input id="yearMax" type="number" placeholder="To" aria-label="Year to"></span></label>
             <label>Episodes <span class="range-inputs"><input id="epMin" type="number" placeholder="Min" aria-label="Minimum episodes"><span>to</span><input id="epMax" type="number" placeholder="Max" aria-label="Maximum episodes"></span></label>
             <label>Episode minutes <span class="range-inputs"><input id="durMin" type="number" placeholder="Min" aria-label="Minimum episode minutes"><span>to</span><input id="durMax" type="number" placeholder="Max" aria-label="Maximum episode minutes"></span></label>
           </div>
-        </section>
+          </div>
+        </details>
       </div>
     </details>
 
