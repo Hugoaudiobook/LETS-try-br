@@ -41,15 +41,13 @@
         <details class="filter-group filter-subpanel" open>
           <summary><h2>Categories</h2><span class="sub-chevron" aria-hidden="true">⌄</span></summary>
           <div class="filter-group-content">
-          <div class="filter-grid category-grid">
-            <div class="genre-field"><span class="field-label" id="genreLabel">Genres</span><div id="genre" class="genre-chips" role="group" aria-labelledby="genreLabel"></div></div>
-            <label>Genre matching <select id="genreMode"><option value="any">Any selected genre</option><option value="all">All selected genres</option></select></label>
-            <label>Format <select id="format" multiple size="4" aria-label="Select multiple formats"></select></label>
-            <label>Status <select id="status" multiple size="4" aria-label="Select multiple statuses"></select></label>
-            <label>Studios <select id="studio" multiple size="4" aria-label="Select multiple studios"></select></label>
-            <label>My watchlist <select id="watchFilter"><option value="all">All anime</option><option value="mylist">My list</option><option value="planned">Planned</option><option value="watched">Watched</option><option value="favourites">Favourites</option></select></label>
+          <div class="category-accordions">
+            <details class="filter-option" open><summary>Genres <span class="sub-chevron">⌄</span></summary><div class="filter-option-content"><div class="genre-field"><span class="field-label" id="genreLabel">Genres</span><div id="genre" class="genre-chips" role="group" aria-labelledby="genreLabel"></div></div><label>Genre matching <select id="genreMode"><option value="any">Any selected genre</option><option value="all">All selected genres</option></select></label><p class="helper">Click genres to toggle them on or off. Select multiple genres to combine them.</p></div></details>
+            <details class="filter-option" open><summary>Format <span class="sub-chevron">⌄</span></summary><div class="filter-option-content"><label>Format <select id="format" multiple size="4" aria-label="Select multiple formats"></select></label></div></details>
+            <details class="filter-option" open><summary>Status <span class="sub-chevron">⌄</span></summary><div class="filter-option-content"><label>Status <select id="status" multiple size="3" aria-label="Select multiple statuses"></select></label></div></details>
+            <details class="filter-option" open><summary>Studios <span class="sub-chevron">⌄</span></summary><div class="filter-option-content"><label>Studios <select id="studio" multiple size="4" aria-label="Select multiple studios"></select></label></div></details>
           </div>
-          <p class="helper">Click genres to toggle them on or off. Select multiple genres to combine them.</p>
+          <div class="filter-grid category-grid watchlist-grid"><label>My watchlist <select id="watchFilter"><option value="all">All anime</option><option value="mylist">My list</option><option value="planned">Planned</option><option value="watched">Watched</option><option value="favourites">Favourites</option></select></label></div>
           </div>
         </details>
         <details class="filter-group filter-subpanel" open>
@@ -73,13 +71,13 @@
     </nav>
     <div class="results-bar">
       <strong id="count">Loading…</strong>
-      <label class="load-mode-label">Display <select id="loadMode" aria-label="Choose pagination or endless scrolling"><option value="pages">Pages · 25 at a time</option><option value="endless">Endless scroll</option></select></label>
-      <span class="page-size">25 titles per page</span>
+      <label class="load-mode-label">Display <select id="loadMode" aria-label="Choose pagination or endless scrolling"><option value="pages">Pages · 30 at a time</option><option value="endless">Endless scroll</option></select></label>
+      <label class="card-size-label">Card size <select id="cardSize" aria-label="Choose show card size"><option value="standard">Standard</option><option value="large">Larger cards</option></select></label>
       <div class="pager"><button id="prev" type="button" aria-label="Previous page">‹</button><span id="page">1 / 1</span><button id="next" type="button" aria-label="Next page">›</button></div>
     </div>
     <section id="grid" class="grid" aria-live="polite"></section>
     <div id="scrollSentinel" class="scroll-sentinel" aria-hidden="true"></div>
-    <button id="loadMoreButton" class="load-more" type="button" hidden>Load 25 more titles</button>
+    <button id="loadMoreButton" class="load-more" type="button" hidden>Load 30 more titles</button>
     <div id="empty" class="empty" hidden>No anime match these filters. Try removing one or two filters.</div>
     <div class="results-bar bottom-bar"><strong id="bottomCount">End of results</strong><div class="pager"><button id="bottomPrev" type="button" aria-label="Previous page">‹</button><span id="bottomPage">1 / 1</span><button id="bottomNext" type="button" aria-label="Next page">›</button></div></div>
     </section>
