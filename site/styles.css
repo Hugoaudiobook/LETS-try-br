@@ -8,3 +8,5 @@
 .watch-controls h3{width:100%;margin:0}.watch-controls select,.watch-controls button{height:38px;border:1px solid #cbd2da;border-radius:8px;padding:0 12px;background:#fff;font:inherit}
 .watch-controls button{cursor:pointer}.watch-controls button.selected{background:#fff0c7;border-color:#e4bd53}.watch-controls .hint{width:100%;margin:0;color:#68727e;font-size:12px}
 @media(max-width:650px){.controls label{min-width:calc(50% - 8px)}.controls select[multiple]{min-width:100%}}
+
+.filter-hint{width:100%;margin:0;color:#68727e;font-size:12px;padding:2px 3px}
