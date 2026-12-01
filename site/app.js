@@ -1,5 +1,5 @@
 const PAGE_SIZE=25;
-let anime=[],filtered=[],page=1,activeTab="complete",watchlist={};
+let anime=[],filtered=[],page=1,visibleCount=PAGE_SIZE,activeTab="complete",watchlist={},observer=null;
 const $=id=>document.getElementById(id),val=id=>$(id)?.value.trim()||"",num=(id,d)=>val(id)===""?d:Number(val(id));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const textOf=a=>[a.titleEnglish,a.titleRomaji,a.titleNative,...(a.synonyms||[]),a.malId,a.anilistId,...(a.studios||[])].filter(Boolean).join(" ").toLowerCase();
@@ -10,12 +10,106 @@ const watch=id=>watchlist[String(id)]||{status:"",favourite:false};
 const saveWatch=(id,p)=>{const k=String(id);watchlist[k]={...watch(id),...p};if(!watchlist[k].status&&!watchlist[k].favourite)delete watchlist[k];try{localStorage.setItem("letsTryBrWatchlist",JSON.stringify(watchlist))}catch(e){console.warn(e)}};
 const episodeCount=a=>a.status==="RELEASING"?(a.episodesAired??a.episodes):(a.episodesTotal??a.episodes??a.episodesAired);
 const incomplete=a=>!a.titleEnglish&&!a.titleRomaji||!a.year||episodeCount(a)==null||!a.duration||!a.format||!a.genres?.length;
-function passes(a){const q=val("search").toLowerCase(),gs=selected("genre"),fs=selected("format"),ss=selected("status"),st=selected("studio"),e=episodeCount(a),w=watch(a.malId),wl=val("watchFilter"),d=val("decade"),g=a.genres||[];const gm=!gs.length||(val("genreMode")==="all"?gs.every(x=>g.includes(x)):gs.some(x=>g.includes(x)));return(!q||textOf(a).includes(q))&&gm&&(!fs.length||fs.includes(a.format))&&(!ss.length||ss.includes(a.status))&&(!st.length||st.some(x=>(a.studios||[]).includes(x)))&&(!d||String(decadeOf(a.year))===d)&&(wl==="all"||!wl||(wl==="favourites"?w.favourite:w.status===wl))&&(a.year==null||a.year>=num("yearMin",0)&&a.year<=num("yearMax",9999))&&(e==null||e>=num("epMin",0)&&e<=num("epMax",Infinity))&&(a.duration==null||a.duration>=num("durMin",0)&&a.duration<=num("durMax",Infinity))&&(activeTab==="incomplete"?incomplete(a):!incomplete(a))}
-function sortData(a){const s=val("sort");const cmp=(x,y)=>{if(s==="title")return(x.titleEnglish||x.titleRomaji||"").localeCompare(y.titleEnglish||y.titleRomaji||"");const fields={"year-desc":["year",-1],"year-asc":["year",1],"episodes-desc":["episodesTotal",-1],"episodes-asc":["episodesTotal",1],"duration-desc":["duration",-1],"duration-asc":["duration",1],"rating-desc":["averageScore",-1],"rating-asc":["averageScore",1],"popularity-desc":["popularity",-1],"popularity-asc":["popularity",1]};const [key,dir]=fields[s]||["duration",1];const actualDir=dir;const get=o=>key==="episodesTotal"?episodeCount(o):o[key];const av=get(x),bv=get(y);if(av==null&&bv==null)return 0;if(av==null)return 1;if(bv==null)return-1;return(av-bv)*actualDir};return a.sort(cmp)}
-function card(a){const ep=episodeCount(a),w=watch(a.malId),parts=[a.year,ep!=null?ep+" eps"+(a.status==="RELEASING"?"*":a.parts>1?" total":""):null,a.duration?a.duration+" min":null,a.averageScore!=null?"★ "+(a.averageScore/10).toFixed(1):null,a.popularity!=null?"Popularity "+a.popularity.toLocaleString():null,a.primaryGenre,formatLabel(a.format)].filter(Boolean);return'<article class="card" tabindex="0" data-id="'+a.malId+'"><div class="cover">'+(a.cover?'<img loading="lazy" src="'+esc(a.cover)+'" alt="'+esc(a.titleEnglish||"")+'">':'<span>No cover</span>')+'</div><div class="body"><div class="title">'+esc(a.titleEnglish||a.titleRomaji||"Unknown title")+'</div><div class="jp" title="'+esc(a.titleNative||"")+'">'+esc(a.titleNative||a.titleRomaji||"")+'</div><div class="meta">'+parts.map(x=>'<span class="pill">'+esc(x)+'</span>').join("")+(ep==null?'<span class="pill missing">episode count unknown</span>':"")+(w.status?'<span class="pill watch-pill">'+esc(w.status)+'</span>':"")+(w.favourite?'<span class="pill favourite-pill">★ Favourite</span>':"")+'</div></div></article>'}
-function render(){filtered=sortData(anime.filter(passes));const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));page=Math.min(page,pages);const slice=filtered.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);$("count").textContent=filtered.length.toLocaleString()+" anime";$("page").textContent=page+" / "+pages;$("prev").disabled=page<=1;$("next").disabled=page>=pages;$("bottomPrev").disabled=page<=1;$("bottomNext").disabled=page>=pages;$("bottomPage").textContent=page+" / "+pages;$("empty").hidden=!!slice.length;$("grid").innerHTML=slice.map(card).join("");document.querySelectorAll(".card").forEach(el=>{el.onclick=()=>openDetails(+el.dataset.id);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" ")openDetails(+el.dataset.id)}})}
-function fill(){const genres=[...new Set(anime.flatMap(a=>a.genres||[]))].sort(),studios=[...new Set(anime.flatMap(a=>a.studios||[]))].sort(),decades=[...new Set(anime.map(a=>decadeOf(a.year)).filter(x=>x!=null))].sort((a,b)=>b-a),opts=k=>[...new Set(anime.map(a=>a[k]).filter(Boolean))].sort();$("genre").innerHTML=genres.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");$("studio").innerHTML=studios.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");$("decade").innerHTML='<option value="">All decades</option>'+decades.map(x=>'<option value="'+x+'">'+x+'s</option>').join("");$("format").innerHTML=opts("format").map(x=>'<option value="'+esc(x)+'">'+esc(formatLabel(x))+'</option>').join("");$("status").innerHTML=opts("status").map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("")}
-function openDetails(id){const a=anime.find(x=>x.malId===id);if(!a)return;const ep=episodeCount(a),w=watch(id);$("detailsContent").innerHTML='<div class="detailHead">'+(a.cover?'<img src="'+esc(a.cover)+'" alt="">':"")+'<div><h2>'+esc(a.titleEnglish||a.titleRomaji||"Unknown title")+'</h2><p class="native">'+esc(a.titleNative||a.titleRomaji||"")+'</p><p>'+[a.year,formatLabel(a.format),a.status].filter(Boolean).map(esc).join(" · ")+'</p></div></div><dl><dt>Episodes</dt><dd>'+(ep==null?"Unknown":ep+(a.status==="RELEASING"?"*":""))+'</dd><dt>Episode duration</dt><dd>'+(a.duration?a.duration+" minutes":"Unknown")+'</dd><dt>Genres</dt><dd>'+esc((a.genres||[]).join(", ")||"Unknown")+'</dd><dt>Studios</dt><dd>'+esc((a.studios||[]).join(", ")||"Unknown")+'</dd><dt>Themes / tags</dt><dd>'+esc((a.themes||[]).join(", ")||"Unknown")+'</dd><dt>Rating</dt><dd>'+(a.averageScore!=null?(a.averageScore/10).toFixed(1)+" / 10":"Unknown")+'</dd><dt>Popularity</dt><dd>'+(a.popularity!=null?a.popularity.toLocaleString():"Unknown")+'</dd><dt>MAL ID</dt><dd>'+esc(a.malId)+'</dd><dt>AniList ID</dt><dd>'+esc(a.anilistId||"Unknown")+'</dd></dl><section class="watch-controls"><h3>Your watchlist</h3><label for="watchStatus">Status</label><select id="watchStatus"><option value="">Not added</option><option value="planned" '+(w.status==="planned"?"selected":"")+'>Planned</option><option value="watched" '+(w.status==="watched"?"selected":"")+'>Watched</option></select><button id="favouriteToggle" type="button" class="'+(w.favourite?"selected":"")+'">'+(w.favourite?"★ Favourite":"☆ Add favourite")+'</button><p class="hint">Saved only in this browser on this device.</p></section>';if(!$("details").open)$("details").showModal();$("watchStatus").onchange=e=>{saveWatch(id,{status:e.target.value});render();openDetails(id)};$("favouriteToggle").onclick=()=>{saveWatch(id,{favourite:!watch(id).favourite});render();openDetails(id)}}
-function reset(){["search","yearMin","yearMax","epMin","epMax","durMin","durMax"].forEach(id=>$(id).value="");["genre","format","status","studio"].forEach(id=>$(id).selectedIndex=-1);["decade","watchFilter"].forEach(id=>$(id).value="");$("genreMode").value="any";$("sort").value="title";page=1;render()}
-async function init(){try{const r=await fetch("data/anime.json",{cache:"no-store"});if(!r.ok)throw Error(r.status);const d=await r.json();anime=d.anime||d;try{watchlist=JSON.parse(localStorage.getItem("letsTryBrWatchlist")||"{}")||{}}catch(e){watchlist={}}fill();$("stats").textContent=anime.length.toLocaleString()+" Brazilian Portuguese titles";render()}catch(e){console.error(e);$("stats").textContent="Catalogue failed to load";$("grid").innerHTML='<div class="empty">The catalogue data could not be loaded. Check the GitHub Pages deployment.</div>'}}
-["search","genre","genreMode","format","status","studio","decade","watchFilter","sort","yearMin","yearMax","epMin","epMax","durMin","durMax"].forEach(id=>$(id).addEventListener("input",()=>{page=1;render()}));$("clear").onclick=reset;$("prev").onclick=()=>{if(page>1){page--;render()}};$("next").onclick=()=>{if(page<Math.ceil(filtered.length/PAGE_SIZE)){page++;render()}};$("bottomPrev").onclick=()=>{if(page>1){page--;render()}};$("bottomNext").onclick=()=>{if(page<Math.ceil(filtered.length/PAGE_SIZE)){page++;render()}};document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeTab=b.dataset.tab;page=1;render()});$("closeDetails").onclick=()=>$("details").close();$("details").addEventListener("click",e=>{if(e.target===$("details"))$("details").close()});init();
+function passes(a){
+ const q=val("search").toLowerCase(),gs=selected("genre"),fs=selected("format"),ss=selected("status"),st=selected("studio"),e=episodeCount(a),w=watch(a.malId),wl=val("watchFilter"),d=val("decade"),g=a.genres||[];
+ const gm=!gs.length||(val("genreMode")==="all"?gs.every(x=>g.includes(x)):gs.some(x=>g.includes(x)));
+ const watchMatch=wl==="all"||!wl||(wl==="favourites"?w.favourite:wl==="mylist"?!!w.status:w.status===wl);
+ return(!q||textOf(a).includes(q))&&gm&&(!fs.length||fs.includes(a.format))&&(!ss.length||ss.includes(a.status))&&(!st.length||st.some(x=>(a.studios||[]).includes(x)))&&(!d||String(decadeOf(a.year))===d)&&watchMatch&&(a.year==null||a.year>=num("yearMin",0)&&a.year<=num("yearMax",9999))&&(e==null||e>=num("epMin",0)&&e<=num("epMax",Infinity))&&(a.duration==null||a.duration>=num("durMin",0)&&a.duration<=num("durMax",Infinity))&&(activeTab==="incomplete"?incomplete(a):!incomplete(a));
+}
+function sortData(a){
+ const s=val("sort"),fields={"year-desc":["year",-1],"year-asc":["year",1],"episodes-desc":["episodesTotal",-1],"episodes-asc":["episodesTotal",1],"duration-desc":["duration",-1],"duration-asc":["duration",1],"rating-desc":["averageScore",-1],"rating-asc":["averageScore",1],"popularity-desc":["popularity",-1],"popularity-asc":["popularity",1]};
+ return a.sort((x,y)=>{if(s==="title")return(x.titleEnglish||x.titleRomaji||"").localeCompare(y.titleEnglish||y.titleRomaji||"");const[key,dir]=fields[s]||["duration",1],get=o=>key==="episodesTotal"?episodeCount(o):o[key],av=get(x),bv=get(y);if(av==null&&bv==null)return 0;if(av==null)return 1;if(bv==null)return-1;return(av-bv)*dir});
+}
+function card(a){
+ const ep=episodeCount(a),w=watch(a.malId),parts=[a.year,ep!=null?ep+" eps"+(a.status==="RELEASING"?"*":a.parts>1?" total":""):null,a.duration?a.duration+" min":null,a.averageScore!=null?"★ "+(a.averageScore/10).toFixed(1):null,a.popularity!=null?"Popularity "+a.popularity.toLocaleString():null,a.primaryGenre,formatLabel(a.format)].filter(Boolean);
+ return'<article class="card" tabindex="0" data-id="'+a.malId+'"><div class="cover">'+(a.cover?'<img loading="lazy" src="'+esc(a.cover)+'" alt="'+esc(a.titleEnglish||"")+'">':'<span>No cover</span>')+'</div><div class="body"><div class="title">'+esc(a.titleEnglish||a.titleRomaji||"Unknown title")+'</div><div class="jp" title="'+esc(a.titleNative||"")+'">'+esc(a.titleNative||a.titleRomaji||"")+'</div><div class="meta">'+parts.map(x=>'<span class="pill">'+esc(x)+'</span>').join("")+(ep==null?'<span class="pill missing">episode count unknown</span>':"")+(w.status?'<span class="pill watch-pill">'+esc(w.status)+'</span>':"")+(w.favourite?'<span class="pill favourite-pill">★ Favourite</span>':"")+'</div></div></article>';
+}
+function bindCards(){document.querySelectorAll(".card").forEach(el=>{el.onclick=()=>openDetails(+el.dataset.id);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetails(+el.dataset.id)}}})}
+function syncPager(pages){
+ const endless=val("loadMode")==="endless";
+ ["prev","next","bottomPrev","bottomNext"].forEach(id=>$(id).hidden=endless);
+ $("page").hidden=endless;$("bottomPage").hidden=endless;
+ $("bottomCount").textContent=endless?(visibleCount>=filtered.length?"You've reached the end":"Showing "+Math.min(visibleCount,filtered.length).toLocaleString()+" of "+filtered.length.toLocaleString()):"End of results";
+ $("page").textContent=page+" / "+pages;$("bottomPage").textContent=page+" / "+pages;
+ $("prev").disabled=page<=1;$("bottomPrev").disabled=page<=1;$("next").disabled=page>=pages;$("bottomNext").disabled=page>=pages;
+ $("scrollSentinel").hidden=!endless||visibleCount>=filtered.length;
+ $("loadMoreButton").hidden=!endless||visibleCount>=filtered.length;
+}
+function render(){
+ filtered=sortData(anime.filter(passes));const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE)),endless=val("loadMode")==="endless";
+ page=Math.min(page,pages);if(endless)visibleCount=Math.min(Math.max(PAGE_SIZE,visibleCount),filtered.length);
+ const slice=endless?filtered.slice(0,visibleCount):filtered.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+ $("count").textContent=filtered.length.toLocaleString()+" anime";
+ $("empty").hidden=!!filtered.length;$("grid").innerHTML=slice.map(card).join("");bindCards();syncPager(pages);
+ if(observer)observer.disconnect();
+ if(endless&&visibleCount<filtered.length&&"IntersectionObserver"in window)observer.observe($("scrollSentinel"));
+}
+function loadMore(){
+ if(val("loadMode")!=="endless"||visibleCount>=filtered.length)return;
+ const old=visibleCount;visibleCount=Math.min(visibleCount+PAGE_SIZE,filtered.length);
+ $("grid").insertAdjacentHTML("beforeend",filtered.slice(old,visibleCount).map(card).join(""));bindCards();syncPager(Math.max(1,Math.ceil(filtered.length/PAGE_SIZE)));
+ if(observer){observer.disconnect();if(visibleCount<filtered.length)observer.observe($("scrollSentinel"))}
+}
+function fill(){
+ const genres=[...new Set(anime.flatMap(a=>a.genres||[]))].sort(),studios=[...new Set(anime.flatMap(a=>a.studios||[]))].sort(),decades=[...new Set(anime.map(a=>decadeOf(a.year)).filter(x=>x!=null))].sort((a,b)=>b-a),opts=k=>[...new Set(anime.map(a=>a[k]).filter(Boolean))].sort();
+ $("genre").innerHTML=genres.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ $("studio").innerHTML=studios.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ $("decade").innerHTML='<option value="">All decades</option>'+decades.map(x=>'<option value="'+x+'">'+x+'s</option>').join("");
+ $("format").innerHTML=opts("format").map(x=>'<option value="'+esc(x)+'">'+esc(formatLabel(x))+'</option>').join("");
+ $("status").innerHTML=opts("status").map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+}
+function openDetails(id){
+ const a=anime.find(x=>x.malId===id);if(!a)return;const ep=episodeCount(a),w=watch(id);
+ $("detailsContent").innerHTML='<div class="detailHead">'+(a.cover?'<img src="'+esc(a.cover)+'" alt="">':"")+'<div><h2>'+esc(a.titleEnglish||a.titleRomaji||"Unknown title")+'</h2><p class="native">'+esc(a.titleNative||a.titleRomaji||"")+'</p><p>'+[a.year,formatLabel(a.format),a.status].filter(Boolean).map(esc).join(" · ")+'</p></div></div><dl><dt>Episodes</dt><dd>'+(ep==null?"Unknown":ep+(a.status==="RELEASING"?"*":""))+'</dd><dt>Episode duration</dt><dd>'+(a.duration?a.duration+" minutes":"Unknown")+'</dd><dt>Genres</dt><dd>'+esc((a.genres||[]).join(", ")||"Unknown")+'</dd><dt>Studios</dt><dd>'+esc((a.studios||[]).join(", ")||"Unknown")+'</dd><dt>Themes / tags</dt><dd>'+esc((a.themes||[]).join(", ")||"Unknown")+'</dd><dt>Rating</dt><dd>'+(a.averageScore!=null?(a.averageScore/10).toFixed(1)+" / 10":"Unknown")+'</dd><dt>Popularity</dt><dd>'+(a.popularity!=null?a.popularity.toLocaleString():"Unknown")+'</dd><dt>MAL ID</dt><dd>'+esc(a.malId)+'</dd><dt>AniList ID</dt><dd>'+esc(a.anilistId||"Unknown")+'</dd></dl><section class="watch-controls"><h3>Your watchlist</h3><label for="watchStatus">Status</label><select id="watchStatus"><option value="">Not added</option><option value="planned" '+(w.status==="planned"?"selected":"")+'>Planned</option><option value="watched" '+(w.status==="watched"?"selected":"")+'>Watched</option></select><button id="favouriteToggle" type="button" class="'+(w.favourite?"selected":"")+'">'+(w.favourite?"★ Favourite":"☆ Add favourite")+'</button><p class="hint">Saved only in this browser on this device.</p></section>';
+ if(!$("details").open)$("details").showModal();
+ $("watchStatus").onchange=e=>{saveWatch(id,{status:e.target.value});render();openDetails(id)};
+ $("favouriteToggle").onclick=()=>{saveWatch(id,{favourite:!watch(id).favourite});render();openDetails(id)};
+}
+function reset(){
+ ["search","yearMin","yearMax","epMin","epMax","durMin","durMax"].forEach(id=>$(id).value="");
+ ["genre","format","status","studio"].forEach(id=>$(id).selectedIndex=-1);
+ ["decade","watchFilter"].forEach(id=>$(id).value="");
+ $("genreMode").value="any";$("sort").value="title";page=1;visibleCount=PAGE_SIZE;render();
+}
+function applyTheme(theme){
+ document.documentElement.dataset.theme=theme;
+ $("themeToggle").innerHTML=theme==="dark"?'☀ <span>Light mode</span>':'☾ <span>Dark mode</span>';
+ $("themeToggle").setAttribute("aria-label",theme==="dark"?"Switch to light mode":"Switch to dark mode");
+ $("themeColor").setAttribute("content",theme==="dark"?"#151c18":"#f6f7f3");
+}
+function setWatchView(view){
+ $("watchFilter").value=view;page=1;visibleCount=PAGE_SIZE;render();
+ document.querySelectorAll("[data-watch-view]").forEach(b=>b.classList.toggle("active",b.dataset.watchView===view));
+}
+function syncFilterPanel(){
+ const mobile=window.matchMedia("(max-width: 760px)").matches;
+ if(mobile)$("filterPanel").open=false;else $("filterPanel").open=true;
+}
+async function init(){
+ try{
+  const r=await fetch("data/anime.json",{cache:"no-store"});if(!r.ok)throw Error(r.status);
+  const d=await r.json();anime=d.anime||d;
+  try{watchlist=JSON.parse(localStorage.getItem("letsTryBrWatchlist")||"{}")||{}}catch(e){watchlist={}}
+  let theme="light";try{theme=localStorage.getItem("letsTryBrTheme")||"light"}catch(e){}
+  applyTheme(theme==="dark"?"dark":"light");
+  try{$("loadMode").value=localStorage.getItem("letsTryBrLoadMode")==="endless"?"endless":"pages"}catch(e){}
+  fill();$("stats").textContent=anime.length.toLocaleString()+" Brazilian Portuguese titles";render();
+  if("IntersectionObserver"in window){observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))loadMore()},{rootMargin:"500px"});if(val("loadMode")==="endless"&&visibleCount<filtered.length)observer.observe($("scrollSentinel"))}
+  syncFilterPanel();
+ }catch(e){console.error(e);$("stats").textContent="Catalogue failed to load";$("grid").innerHTML='<div class="empty">The catalogue data could not be loaded. Check the GitHub Pages deployment.</div>'}
+}
+["search","genre","genreMode","format","status","studio","decade","watchFilter","sort","yearMin","yearMax","epMin","epMax","durMin","durMax"].forEach(id=>$(id).addEventListener("input",()=>{page=1;visibleCount=PAGE_SIZE;render();if(id==="watchFilter")setWatchView(val("watchFilter"))}));
+$("clear").onclick=reset;
+$("loadMode").onchange=()=>{page=1;visibleCount=PAGE_SIZE;try{localStorage.setItem("letsTryBrLoadMode",val("loadMode"))}catch(e){}render()};
+$("prev").onclick=$("bottomPrev").onclick=()=>{if(page>1){page--;render();window.scrollTo({top:0,behavior:"smooth"})}};
+$("next").onclick=$("bottomNext").onclick=()=>{if(page<Math.ceil(filtered.length/PAGE_SIZE)){page++;render();window.scrollTo({top:0,behavior:"smooth"})}};
+$("loadMoreButton").onclick=loadMore;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeTab=b.dataset.tab;page=1;visibleCount=PAGE_SIZE;render()});
+document.querySelectorAll("[data-watch-view]").forEach(b=>b.onclick=()=>setWatchView(b.dataset.watchView));
+document.querySelector("[data-open-filters]").onclick=()=>{$("filterPanel").open=true};
+$("filterPanel").querySelector("summary").addEventListener("click",e=>{if(window.matchMedia("(max-width: 760px)").matches){e.preventDefault();$("filterPanel").open=!$("filterPanel").open}});
+$("themeToggle").onclick=()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";applyTheme(next);try{localStorage.setItem("letsTryBrTheme",next)}catch(e){}};
+window.addEventListener("resize",()=>{clearTimeout(window.__filterResize);window.__filterResize=setTimeout(syncFilterPanel,100)});
+$("closeDetails").onclick=()=>$("details").close();
+$("details").addEventListener("click",e=>{if(e.target===$("details"))$("details").close()});
+init();
