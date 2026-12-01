@@ -96,7 +96,7 @@ async function init(){
   fill();$("stats").textContent=anime.length.toLocaleString()+" Brazilian Portuguese titles";render();
   if("IntersectionObserver"in window){observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))loadMore()},{rootMargin:"500px"});if(val("loadMode")==="endless"&&visibleCount<filtered.length)observer.observe($("scrollSentinel"))}
   syncFilterPanel();
- }catch(e){console.error(e);$("stats").textContent="Catalogue failed to load";$("grid").innerHTML='<div class="empty">The catalogue data could not be loaded. Check the GitHub Pages deployment.</div>'}
+ }catch(e){console.error("Catalogue initialization failed:",e);$("stats").textContent="Catalogue failed to load";$("grid").innerHTML='<div class="empty"><strong>Catalogue failed to load.</strong><p>Technical detail: '+esc(e?.message||String(e))+'</p><p>Open the browser console (F12) for more detail.</p></div>'}
 }
 ["search","genre","genreMode","format","status","studio","decade","watchFilter","sort","yearMin","yearMax","epMin","epMax","durMin","durMax"].forEach(id=>$(id).addEventListener("input",()=>{page=1;visibleCount=PAGE_SIZE;render();if(id==="watchFilter")setWatchView(val("watchFilter"))}));
 $("clear").onclick=reset;
