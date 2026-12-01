@@ -22,9 +22,9 @@ function sortData(a){
 }
 function card(a){
  const ep=episodeCount(a),w=watch(a.malId),parts=[a.year,ep!=null?ep+" eps"+(a.status==="RELEASING"?"*":a.parts>1?" total":""):null,a.duration?a.duration+" min":null,a.averageScore!=null?"★ "+(a.averageScore/10).toFixed(1):null,a.popularity!=null?"Popularity "+a.popularity.toLocaleString():null,a.primaryGenre,formatLabel(a.format)].filter(Boolean);
- return'<article class="card" tabindex="0" data-id="'+a.malId+'"><div class="cover">'+(a.cover?'<img loading="lazy" src="'+esc(a.cover)+'" alt="'+esc(a.titleEnglish||"")+'">':'<span>No cover</span>')+'</div><div class="body"><div class="title">'+esc(a.titleEnglish||a.titleRomaji||"Unknown title")+'</div><div class="jp" title="'+esc(a.titleNative||"")+'">'+esc(a.titleNative||a.titleRomaji||"")+'</div><div class="meta">'+parts.map(x=>'<span class="pill">'+esc(x)+'</span>').join("")+(ep==null?'<span class="pill missing">episode count unknown</span>':"")+(w.status?'<span class="pill watch-pill">'+esc(w.status)+'</span>':"")+(w.favourite?'<span class="pill favourite-pill">★ Favourite</span>':"")+'</div></div></article>';
+ return'<article class="card" tabindex="0" data-id="'+a.malId+'"><div class="cover">'+(a.cover?'<img loading="lazy" src="'+esc(a.cover)+'" alt="'+esc(a.titleEnglish||"")+'">':'<span>No cover</span>')+'<button class="favorite-quick '+(w.favourite?'is-favourite':'')+'" type="button" aria-label="'+(w.favourite?'Remove from favourites':'Add to favourites')+'" aria-pressed="'+(w.favourite?'true':'false')+'" title="'+(w.favourite?'Remove from favourites':'Add to favourites')+'">'+(w.favourite?'★':'☆')+'</button></div><div class="body"><div class="title">'+esc(a.titleEnglish||a.titleRomaji||"Unknown title")+'</div><div class="jp" title="'+esc(a.titleNative||"")+'">'+esc(a.titleNative||a.titleRomaji||"")+'</div><div class="meta">'+parts.map(x=>'<span class="pill">'+esc(x)+'</span>').join("")+(ep==null?'<span class="pill missing">episode count unknown</span>':"")+(w.status?'<span class="pill watch-pill">'+esc(w.status)+'</span>':"")+(w.favourite?'<span class="pill favourite-pill">★ Favourite</span>':"")+'</div></div></article>';
 }
-function bindCards(){document.querySelectorAll(".card").forEach(el=>{el.onclick=()=>openDetails(+el.dataset.id);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetails(+el.dataset.id)}}})}
+function bindCards(){document.querySelectorAll(".card").forEach(el=>{el.onclick=()=>openDetails(+el.dataset.id);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetails(+el.dataset.id)}};const star=el.querySelector(".favorite-quick");star.onclick=e=>{e.stopPropagation();const id=+el.dataset.id;saveWatch(id,{favourite:!watch(id).favourite});render()}})}
 function syncPager(pages){
  const endless=val("loadMode")==="endless";
  ["prev","next","bottomPrev","bottomNext"].forEach(id=>$(id).hidden=endless);
@@ -51,7 +51,7 @@ function loadMore(){
  if(observer){observer.disconnect();if(visibleCount<filtered.length)observer.observe($("scrollSentinel"))}
 }
 function fill(){
- const genres=[...new Set(anime.flatMap(a=>a.genres||[]))].sort(),studios=[...new Set(anime.flatMap(a=>a.studios||[]))].sort(),decades=[...new Set(anime.map(a=>decadeOf(a.year)).filter(x=>x!=null))].sort((a,b)=>b-a),opts=k=>[...new Set(anime.map(a=>a[k]).filter(Boolean))].sort();
+ const genres=[...new Set(anime.flatMap(a=>a.genres||[]))].sort(),studioCounts=new Map();anime.forEach(a=>(a.studios||[]).forEach(s=>studioCounts.set(s,(studioCounts.get(s)||0)+1)));const studios=[...studioCounts].filter(([,count])=>count>1).map(([name])=>name).sort(),decades=[...new Set(anime.map(a=>decadeOf(a.year)).filter(x=>x!=null))].sort((a,b)=>b-a),opts=k=>[...new Set(anime.map(a=>a[k]).filter(Boolean))].sort();
  $("genre").innerHTML=genres.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
  $("studio").innerHTML=studios.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
  $("decade").innerHTML='<option value="">All decades</option>'+decades.map(x=>'<option value="'+x+'">'+x+'s</option>').join("");
