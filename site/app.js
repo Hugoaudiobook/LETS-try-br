@@ -5,7 +5,6 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const textOf=a=>[a.titleEnglish,a.titleRomaji,a.titleNative,...(a.synonyms||[]),a.malId,a.anilistId,...(a.studios||[])].filter(Boolean).join(" ").toLowerCase();
 const formatLabel=f=>f==="CM"?"Commercial":f==="TV_SHORT"?"TV Short":f||"";
 const statusLabel=s=>s==="RELEASING"?"Airing":s;
-const statusLabel=s=>s==="RELEASING"?"Airing":s;
 const selected=id=>id==="genre"?[...$("genre").querySelectorAll(".genre-chip.selected")].map(b=>b.dataset.value):[...$(id).selectedOptions].map(o=>o.value);
 const decadeOf=y=>y?Math.floor(y/10)*10:null;
 const watch=id=>watchlist[String(id)]||{status:"",favourite:false};
