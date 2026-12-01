@@ -179,6 +179,9 @@ def main():
                 genres = ["Comedy"]
             if mal_id == 37370 and not genres:
                 genres = ["Music"]
+            themes = [t.get("name") for t in (fallback.get("themes") or []) if isinstance(t, dict) and t.get("name")] if fallback else []
+            if mal_id == 39478 and not themes:
+                themes = ["Military", "Shounen", "Space"]
             out.append({
                 "malId": mal_id,
                 "anilistId": item["id"],
@@ -197,7 +200,7 @@ def main():
                 "genres": genres,
                 "primaryGenre": genres[0] if genres else None,
                 "studios": studios,
-                "themes": [t.get("name") for t in (fallback.get("themes") or []) if isinstance(t, dict) and t.get("name")] if fallback else [],
+                "themes": themes,
                 "format": item.get("format"),
                 "status": item.get("status"),
                 "averageScore": average_score,
