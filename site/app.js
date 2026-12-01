@@ -87,7 +87,7 @@ function syncFilterPanel(){
 }
 async function init(){
  try{
-  const r=await fetch("data/anime.json",{cache:"no-store"});if(!r.ok)throw Error(r.status);
+  const appScript=document.querySelector('script[src$="app.js"]');const dataUrl=new URL("data/anime.json",appScript?.src||new URL("app.js",window.location.href));const r=await fetch(dataUrl.href,{cache:"no-store"});if(!r.ok)throw Error("Could not load "+dataUrl.pathname+" (HTTP "+r.status+")");
   const d=await r.json();anime=d.anime||d;
   try{watchlist=JSON.parse(localStorage.getItem("letsTryBrWatchlist")||"{}")||{}}catch(e){watchlist={}}
   let theme="light";try{theme=localStorage.getItem("letsTryBrTheme")||"light"}catch(e){}
