@@ -5,6 +5,7 @@ on:
     paths:
       - "dubs/confidence/low/dubbed_portuguese.json"
       - "scripts/build_catalog.py"
+      - ".github/workflows/build-catalog.yml"
   workflow_dispatch:
   schedule:
     - cron: "30 4 * * *"
