@@ -16,7 +16,7 @@ DUB = ROOT / "dubs/confidence/low/dubbed_portuguese.json"
 OUT = ROOT / "site/data/anime.json"
 ANILIST_API = "https://graphql.anilist.co"
 TENRAI_API = "https://api.tenrai.org/v1"
-ANILIST_QUERY = """query($ids:[Int]){Page(page:1,perPage:50){media(idMal_in:$ids,type:ANIME){id idMal title{romaji english native} synonyms startDate{year} seasonYear episodes nextAiringEpisode{episode} duration genres format status averageScore popularity coverImage{large}}}}"""
+ANILIST_QUERY = """query($ids:[Int]){Page(page:1,perPage:50){media(idMal_in:$ids,type:ANIME){id idMal title{romaji english native} synonyms startDate{year} seasonYear episodes nextAiringEpisode{episode} duration genres format status averageScore popularity coverImage{large} studios(isMain:true){nodes{name}}}}}"""
 
 
 def post_anilist(ids):
@@ -118,6 +118,7 @@ def tenrai_record(mal_id, data):
         "popularity": members if isinstance(members, int) and members > 0 else None,
         "malRank": data.get("rank"),
         "cover": image_set.get("large_image_url") or image_set.get("image_url"),
+        "studios": [s.get("name") for s in (data.get("studios") or []) if isinstance(s, dict) and s.get("name")],
         "metadataSource": "Tenrai/MAL",
     }
 
@@ -168,6 +169,7 @@ def main():
                 "duration": item.get("duration"),
                 "genres": genres,
                 "primaryGenre": genres[0] if genres else None,
+                "studios": [s.get("name") for s in ((item.get("studios") or {}).get("nodes") or []) if s.get("name")],
                 "format": item.get("format"),
                 "status": item.get("status"),
                 "averageScore": item.get("averageScore"),
