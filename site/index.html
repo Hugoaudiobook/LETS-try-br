@@ -13,7 +13,7 @@
       <span class="flag" aria-hidden="true">🇧🇷</span>
       <span><strong>Brazilian Portuguese Anime</strong><small>Find your next dub to watch</small></span>
     </a>
-    <div class="header-actions"><div class="stats" id="stats">Loading catalogue…</div><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾ <span>Dark mode</span></button></div>
+    <div class="header-actions"><div class="stats" id="stats">Loading catalogue…</div><button id="languageToggle" class="theme-toggle language-toggle" type="button">PT-BR</button><button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾ <span>Dark mode</span></button></div>
   </header>
 
   <main class="shell">
@@ -41,14 +41,14 @@
         <section class="filter-group">
           <h2>Categories</h2>
           <div class="filter-grid category-grid">
-            <label>Genres <select id="genre" multiple size="4" aria-label="Select multiple genres"></select></label>
+            <div class="genre-field"><span class="field-label" id="genreLabel">Genres</span><div id="genre" class="genre-chips" role="group" aria-labelledby="genreLabel"></div></div>
             <label>Genre matching <select id="genreMode"><option value="any">Any selected genre</option><option value="all">All selected genres</option></select></label>
             <label>Format <select id="format" multiple size="4" aria-label="Select multiple formats"></select></label>
             <label>Status <select id="status" multiple size="4" aria-label="Select multiple statuses"></select></label>
             <label>Studios <select id="studio" multiple size="4" aria-label="Select multiple studios"></select></label>
             <label>My watchlist <select id="watchFilter"><option value="all">All anime</option><option value="mylist">My list</option><option value="planned">Planned</option><option value="watched">Watched</option><option value="favourites">Favourites</option></select></label>
           </div>
-          <p class="helper">On a computer, hold Ctrl (Windows) or ⌘ (Mac) to select several items. On a phone, tap items to select more than one.</p>
+          <p class="helper">Click genres to toggle them on or off. Select multiple genres to combine them.</p>
         </section>
         <section class="filter-group">
           <h2>Release and length</h2>
