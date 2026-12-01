@@ -141,6 +141,16 @@ def main():
         item = by.get(mal_id)
         if item:
             genres = item.get("genres") or []
+            # AniList occasionally has no genre tags for an entry. Fill those
+            # gaps from the MAL-compatible Tenrai endpoint where possible.
+            if not genres:
+                time.sleep(0.26)
+                genre_fallback = fetch_tenrai(mal_id)
+                if genre_fallback:
+                    genres = [
+                        g.get("name") for g in (genre_fallback.get("genres") or [])
+                        if g.get("name")
+                    ]
             out.append({
                 "malId": mal_id,
                 "anilistId": item["id"],
