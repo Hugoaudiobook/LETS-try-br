@@ -1,4 +1,4 @@
-const PAGE_SIZE=25;
+const PAGE_SIZE=30;
 let anime=[],filtered=[],page=1,visibleCount=PAGE_SIZE,activeTab="complete",watchlist={},observer=null;
 const $=id=>document.getElementById(id),val=id=>$(id)?.value.trim()||"",num=(id,d)=>val(id)===""?d:Number(val(id));
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -35,6 +35,7 @@ function syncPager(pages){
  $("prev").disabled=page<=1;$("bottomPrev").disabled=page<=1;$("next").disabled=page>=pages;$("bottomNext").disabled=page>=pages;
  $("scrollSentinel").hidden=!endless||visibleCount>=filtered.length;
  $("loadMoreButton").hidden=!endless||visibleCount>=filtered.length;
+ $("loadMoreButton").textContent="Load "+Math.min(PAGE_SIZE,filtered.length-visibleCount)+" more titles";
 }
 function render(){
  filtered=sortData(anime.filter(passes));const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE)),endless=val("loadMode")==="endless";
@@ -96,8 +97,8 @@ async function init(){
   try{watchlist=JSON.parse(localStorage.getItem("letsTryBrWatchlist")||"{}")||{}}catch(e){watchlist={}}
   let theme="light";try{theme=localStorage.getItem("letsTryBrTheme")||"light"}catch(e){}
   applyTheme(theme==="dark"?"dark":"light");
-  try{$("loadMode").value=localStorage.getItem("letsTryBrLoadMode")==="endless"?"endless":"pages"}catch(e){}
-  fill();$("stats").textContent=anime.length.toLocaleString()+" Brazilian Portuguese titles";render();let lang="en";try{lang=localStorage.getItem("letsTryBrLanguage")||"en"}catch(e){}translatePage(lang);
+  try{$("loadMode").value=localStorage.getItem("letsTryBrLoadMode")==="endless"?"endless":"pages";$("cardSize").value=localStorage.getItem("letsTryBrCardSize")==="large"?"large":"standard"}catch(e){}
+  fill();document.documentElement.dataset.cardSize=$("cardSize").value;$("stats").textContent=anime.length.toLocaleString()+" Brazilian Portuguese titles";render();let lang="en";try{lang=localStorage.getItem("letsTryBrLanguage")||"en"}catch(e){}translatePage(lang);
   if("IntersectionObserver"in window){observer=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))loadMore()},{rootMargin:"500px"});if(val("loadMode")==="endless"&&visibleCount<filtered.length)observer.observe($("scrollSentinel"))}
   syncFilterPanel();
  }catch(e){console.error("Catalogue initialization failed:",e);$("stats").textContent="Catalogue failed to load";$("grid").innerHTML='<div class="empty"><strong>Catalogue failed to load.</strong><p>Technical detail: '+esc(e?.message||String(e))+'</p><p>Open the browser console (F12) for more detail.</p></div>'}
@@ -108,6 +109,7 @@ $("loadMode").onchange=()=>{page=1;visibleCount=PAGE_SIZE;try{localStorage.setIt
 $("prev").onclick=$("bottomPrev").onclick=()=>{if(page>1){page--;render();window.scrollTo({top:0,behavior:"smooth"})}};
 $("next").onclick=$("bottomNext").onclick=()=>{if(page<Math.ceil(filtered.length/PAGE_SIZE)){page++;render();window.scrollTo({top:0,behavior:"smooth"})}};
 $("loadMoreButton").onclick=loadMore;
+$("cardSize").onchange=()=>{document.documentElement.dataset.cardSize=val("cardSize");try{localStorage.setItem("letsTryBrCardSize",val("cardSize"))}catch(e){}};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeTab=b.dataset.tab;page=1;visibleCount=PAGE_SIZE;render()});
 document.querySelectorAll("[data-watch-view]").forEach(b=>b.onclick=()=>setWatchView(b.dataset.watchView));
 document.querySelector("[data-open-filters]").onclick=()=>{$("filterPanel").open=true};
