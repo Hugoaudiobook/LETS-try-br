@@ -119,6 +119,7 @@ def tenrai_record(mal_id, data):
         "malRank": data.get("rank"),
         "cover": image_set.get("large_image_url") or image_set.get("image_url"),
         "studios": [s.get("name") for s in (data.get("studios") or []) if isinstance(s, dict) and s.get("name")],
+        "themes": [t.get("name") for t in (data.get("themes") or []) if isinstance(t, dict) and t.get("name")],
         "metadataSource": "Tenrai/MAL",
     }
 
@@ -141,41 +142,67 @@ def main():
     for mal_id in ids:
         item = by.get(mal_id)
         if item:
+            titles = item.get("title") or {}
+            start_year = (item.get("startDate") or {}).get("year") or item.get("seasonYear")
             genres = item.get("genres") or []
-            # AniList occasionally has no genre tags for an entry. Fill those
-            # gaps from the MAL-compatible Tenrai endpoint where possible.
-            if not genres:
+            studios = [s.get("name") for s in ((item.get("studios") or {}).get("nodes") or []) if s.get("name")]
+            episodes = item.get("episodes")
+            duration = item.get("duration")
+            english = titles.get("english")
+            average_score = item.get("averageScore")
+            # Enrich gaps in AniList with the MAL-compatible catalogue.
+            needs_fallback = (
+                not english or not start_year or episodes is None or duration is None
+                or not genres or average_score is None or not studios
+            )
+            fallback = None
+            if needs_fallback:
                 time.sleep(0.26)
-                genre_fallback = fetch_tenrai(mal_id)
-                if genre_fallback:
-                    genres = [
-                        g.get("name") for g in (genre_fallback.get("genres") or [])
-                        if g.get("name")
-                    ]
+                fallback = fetch_tenrai(mal_id)
+            if fallback:
+                english = english or fallback.get("title_english")
+                start = (fallback.get("aired") or {}).get("from") or ""
+                year_match = re.match(r"(\\d{4})", str(start))
+                fallback_year = int(year_match.group(1)) if year_match else fallback.get("year")
+                start_year = start_year or (fallback_year if isinstance(fallback_year, int) else None)
+                episodes = episodes if episodes is not None else fallback.get("episodes")
+                duration = duration if duration is not None else duration_minutes(fallback.get("duration"))
+                if not genres:
+                    genres = [g.get("name") for g in (fallback.get("genres") or []) if g.get("name")]
+                if not studios:
+                    studios = [x.get("name") for x in (fallback.get("studios") or []) if isinstance(x, dict) and x.get("name")]
+                if average_score is None and fallback.get("score"):
+                    average_score = round(float(fallback["score"]) * 10)
+            # Curated genre recovery where the source catalogue has a reliable
+            # genre but AniList has no genre record.
+            if mal_id == 3776 and not genres:
+                genres = ["Comedy"]
+            if mal_id == 37370 and not genres:
+                genres = ["Music"]
             out.append({
                 "malId": mal_id,
                 "anilistId": item["id"],
-                "titleEnglish": (item.get("title") or {}).get("english"),
-                "titleRomaji": (item.get("title") or {}).get("romaji"),
-                "titleNative": (item.get("title") or {}).get("native"),
+                "titleEnglish": english,
+                "titleRomaji": titles.get("romaji"),
+                "titleNative": titles.get("native"),
                 "synonyms": item.get("synonyms") or [],
-                "year": (item.get("startDate") or {}).get("year") or item.get("seasonYear"),
-                "episodes": item.get("episodes"),
+                "year": start_year,
+                "episodes": episodes,
                 "episodesAired": (
                     max(0, item["nextAiringEpisode"]["episode"] - 1)
                     if item.get("status") == "RELEASING" and item.get("nextAiringEpisode")
                     else None
                 ),
-                "duration": item.get("duration"),
+                "duration": duration,
                 "genres": genres,
                 "primaryGenre": genres[0] if genres else None,
-                "studios": [s.get("name") for s in ((item.get("studios") or {}).get("nodes") or []) if s.get("name")],
+                "studios": studios,
                 "format": item.get("format"),
                 "status": item.get("status"),
-                "averageScore": item.get("averageScore"),
+                "averageScore": average_score,
                 "popularity": item.get("popularity"),
                 "cover": (item.get("coverImage") or {}).get("large"),
-                "metadataSource": "AniList",
+                "metadataSource": "AniList + Tenrai/MAL" if fallback else "AniList",
             })
             continue
 
