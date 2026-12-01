@@ -1,9 +1,82 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brazilian Portuguese Anime Dub Database</title><link rel="stylesheet" href="styles.css"></head><body>
-<header class="topbar"><div><h1>🇧🇷 Brazilian Portuguese Anime</h1><p>Browse anime with Brazilian Portuguese dubs. Search and filters update the full catalogue instantly.</p></div><div class="stats" id="stats">Loading catalogue…</div></header>
-<main><section class="controls"><input id="search" type="search" placeholder="Search English, Japanese, romaji or synonym…" autocomplete="off"><label>Genres <select id="genre" multiple size="3" aria-label="Select multiple genres"></select></label><label>Genre match <select id="genreMode"><option value="any">Any selected</option><option value="all">All selected</option></select></label><label>Format <select id="format" multiple size="3" aria-label="Select multiple formats"></select></label><label>Status <select id="status" multiple size="3" aria-label="Select multiple statuses"></select></label><label>Decade <select id="decade"><option value="">All decades</option></select></label><label>Studio <select id="studio" multiple size="3" aria-label="Select multiple studios"></select></label><label>My list <select id="watchFilter"><option value="all">All anime</option><option value="planned">Planned</option><option value="watched">Watched</option><option value="favourites">Favourites</option></select></label>
-<label>Year <input id="yearMin" type="number" placeholder="From"> – <input id="yearMax" type="number" placeholder="To"></label><label>Episodes <input id="epMin" type="number" placeholder="Min"> – <input id="epMax" type="number" placeholder="Max"></label><label>Minutes <input id="durMin" type="number" placeholder="Min"> – <input id="durMax" type="number" placeholder="Max"></label>
-<select id="sort"><option value="title">Title A–Z</option><option value="year-desc">Newest first</option><option value="year-asc">Oldest first</option><option value="episodes-desc">Most episodes</option><option value="episodes-asc">Fewest episodes</option><option value="duration-desc">Longest episodes</option><option value="duration-asc">Shortest episodes</option><option value="rating-desc">Highest rated</option><option value="rating-asc">Lowest rated</option><option value="popularity-desc">Most popular</option><option value="popularity-asc">Least popular</option></select><button id="clear" type="button">Clear filters</button><p class="filter-hint">Tip: choose multiple items in a list to combine filters. Genre match controls whether titles need any or all selected genres.</p></section>
-<nav class="tabs"><button class="tab active" data-tab="complete">Complete catalogue</button><button class="tab" data-tab="incomplete">Incomplete data</button></nav>
-<div class="toolbar"><strong id="count">Loading…</strong><span>25 per page</span><div class="pager"><button id="prev" type="button">←</button><span id="page">1 / 1</span><button id="next" type="button">→</button></div></div>
-<section id="grid" class="grid"></section><div id="empty" class="empty" hidden>No anime match these filters.</div><div class="toolbar bottom-toolbar"><strong id="bottomCount">End of results</strong><div class="pager"><button id="bottomPrev" type="button" aria-label="Previous page">←</button><span id="bottomPage">1 / 1</span><button id="bottomNext" type="button" aria-label="Next page">→</button></div></div></main>
-<dialog id="details"><button id="closeDetails" class="close" type="button" aria-label="Close">×</button><div id="detailsContent"></div></dialog><footer>Dub data © MyDubList — CC BY 4.0 · Metadata © AniList · Independent fork</footer><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f7f3">
+  <title>Brazilian Portuguese Anime Database</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Brazilian Portuguese Anime home">
+      <span class="flag" aria-hidden="true">🇧🇷</span>
+      <span><strong>Brazilian Portuguese Anime</strong><small>Find your next dub to watch</small></span>
+    </a>
+    <div class="stats" id="stats">Loading catalogue…</div>
+  </header>
+
+  <main class="shell">
+    <section class="searchbar" aria-label="Search and sort">
+      <label class="searchbox">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search titles, alternate names or studios…" autocomplete="off">
+      </label>
+      <label class="sortbox"><span>Sort by</span>
+        <select id="sort">
+          <option value="title">Title A–Z</option><option value="year-desc">Newest first</option><option value="year-asc">Oldest first</option>
+          <option value="episodes-desc">Most episodes</option><option value="episodes-asc">Fewest episodes</option>
+          <option value="duration-desc">Longest episodes</option><option value="duration-asc">Shortest episodes</option>
+          <option value="rating-desc">Highest rated</option><option value="rating-asc">Lowest rated</option>
+          <option value="popularity-desc">Most popular</option><option value="popularity-asc">Least popular</option>
+        </select>
+      </label>
+      <button id="clear" class="clear-button" type="button">Reset</button>
+    </section>
+
+    <details class="filter-panel" id="filterPanel">
+      <summary><span class="filter-title"><span aria-hidden="true">☷</span> Filters</span><span class="filter-summary">Genres, studios, format, decade and more</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+      <div class="filter-content">
+        <section class="filter-group">
+          <h2>Categories</h2>
+          <div class="filter-grid category-grid">
+            <label>Genres <select id="genre" multiple size="4" aria-label="Select multiple genres"></select></label>
+            <label>Genre matching <select id="genreMode"><option value="any">Any selected genre</option><option value="all">All selected genres</option></select></label>
+            <label>Format <select id="format" multiple size="4" aria-label="Select multiple formats"></select></label>
+            <label>Status <select id="status" multiple size="4" aria-label="Select multiple statuses"></select></label>
+            <label>Studios <select id="studio" multiple size="4" aria-label="Select multiple studios"></select></label>
+            <label>My watchlist <select id="watchFilter"><option value="all">All anime</option><option value="planned">Planned</option><option value="watched">Watched</option><option value="favourites">Favourites</option></select></label>
+          </div>
+          <p class="helper">On a computer, hold Ctrl (Windows) or ⌘ (Mac) to select several items. On a phone, tap items to select more than one.</p>
+        </section>
+        <section class="filter-group">
+          <h2>Release and length</h2>
+          <div class="filter-grid range-grid">
+            <label>Decade <select id="decade"><option value="">All decades</option></select></label>
+            <label>Year <span class="range-inputs"><input id="yearMin" type="number" placeholder="From" aria-label="Year from"><span>to</span><input id="yearMax" type="number" placeholder="To" aria-label="Year to"></span></label>
+            <label>Episodes <span class="range-inputs"><input id="epMin" type="number" placeholder="Min" aria-label="Minimum episodes"><span>to</span><input id="epMax" type="number" placeholder="Max" aria-label="Maximum episodes"></span></label>
+            <label>Episode minutes <span class="range-inputs"><input id="durMin" type="number" placeholder="Min" aria-label="Minimum episode minutes"><span>to</span><input id="durMax" type="number" placeholder="Max" aria-label="Maximum episode minutes"></span></label>
+          </div>
+        </section>
+      </div>
+    </details>
+
+    <nav class="tabs" aria-label="Catalogue views">
+      <button class="tab active" data-tab="complete" type="button">Complete catalogue</button>
+      <button class="tab" data-tab="incomplete" type="button">Needs more data</button>
+    </nav>
+    <div class="results-bar">
+      <strong id="count">Loading…</strong>
+      <span class="page-size">25 titles per page</span>
+      <div class="pager"><button id="prev" type="button" aria-label="Previous page">‹</button><span id="page">1 / 1</span><button id="next" type="button" aria-label="Next page">›</button></div>
+    </div>
+    <section id="grid" class="grid" aria-live="polite"></section>
+    <div id="empty" class="empty" hidden>No anime match these filters. Try removing one or two filters.</div>
+    <div class="results-bar bottom-bar"><strong id="bottomCount">End of results</strong><div class="pager"><button id="bottomPrev" type="button" aria-label="Previous page">‹</button><span id="bottomPage">1 / 1</span><button id="bottomNext" type="button" aria-label="Next page">›</button></div></div>
+  </main>
+
+  <dialog id="details"><button id="closeDetails" class="close" type="button" aria-label="Close">×</button><div id="detailsContent"></div></dialog>
+  <footer>Dub data © MyDubList — CC BY 4.0 · Metadata © AniList · Independent fork</footer>
+  <script src="app.js"></script>
+</body>
+</html>
