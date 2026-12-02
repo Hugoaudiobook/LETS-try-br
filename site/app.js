@@ -5,7 +5,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const textOf=a=>[a.titleEnglish,a.titleRomaji,a.titleNative,...(a.synonyms||[]),a.malId,a.anilistId,...(a.studios||[])].filter(Boolean).join(" ").toLowerCase();
 const formatLabel=f=>f==="CM"?"Commercial":f==="TV_SHORT"?"TV Short":f||"";
 const statusLabel=s=>s==="RELEASING"?"Airing":s;
-const selected=id=>id==="genre"?[...$("genre").querySelectorAll(".genre-chip.selected")].map(b=>b.dataset.value):[...$(id).selectedOptions].map(o=>o.value);
+const selected=id=>["genre","format","status","studio"].includes(id)?[...$(id).querySelectorAll(".genre-chip.selected")].map(b=>b.dataset.value):[...$(id).selectedOptions].map(o=>o.value);
 const decadeOf=y=>y?Math.floor(y/10)*10:null;
 const watch=id=>watchlist[String(id)]||{status:"",favourite:false};
 const saveWatch=(id,p)=>{const k=String(id);watchlist[k]={...watch(id),...p};if(!watchlist[k].status&&!watchlist[k].favourite)delete watchlist[k];try{localStorage.setItem("letsTryBrWatchlist",JSON.stringify(watchlist))}catch(e){console.warn(e)}};
@@ -58,10 +58,10 @@ function loadMore(){
 function fill(){
  const genres=[...new Set(anime.flatMap(a=>a.genres||[]))].sort(),studioCounts=new Map();anime.forEach(a=>(a.studios||[]).forEach(s=>studioCounts.set(s,(studioCounts.get(s)||0)+1)));const studios=[...studioCounts].filter(([,count])=>count>1).map(([name])=>name).sort(),decades=[...new Set(anime.map(a=>decadeOf(a.year)).filter(x=>x!=null))].sort((a,b)=>b-a),opts=k=>[...new Set(anime.map(a=>a[k]).filter(Boolean))].sort();
  $("genre").innerHTML=genres.map(x=>'<button type="button" class="genre-chip" data-value="'+esc(x)+'" aria-pressed="false">'+esc(x)+'</button>').join("");$("genre").querySelectorAll(".genre-chip").forEach(b=>b.onclick=()=>{b.classList.toggle("selected");b.setAttribute("aria-pressed",b.classList.contains("selected")?"true":"false");page=1;visibleCount=PAGE_SIZE;render()});
- $("studio").innerHTML=studios.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+ const makeChips=(id,items,label=x=>x)=>{$(id).innerHTML=items.map(x=>`<button type="button" class="genre-chip" data-value="${esc(x)}" aria-pressed="false">${esc(label(x))}</button>`).join("");$(id).querySelectorAll(".genre-chip").forEach(b=>b.onclick=()=>{b.classList.toggle("selected");b.setAttribute("aria-pressed",b.classList.contains("selected")?"true":"false");page=1;visibleCount=PAGE_SIZE;render()})};\n makeChips("studio",studios);
  $("decade").innerHTML='<option value="">All decades</option>'+decades.map(x=>'<option value="'+x+'">'+x+'s</option>').join("");
- $("format").innerHTML=opts("format").map(x=>'<option value="'+esc(x)+'">'+esc(formatLabel(x))+'</option>').join("");
- $("status").innerHTML=opts("status").filter(x=>x!=="NOT_YET_RELEASED").map(x=>'<option value="'+esc(x)+'">'+esc(statusLabel(x))+'</option>').join("");
+ makeChips("format",opts("format"),formatLabel);
+ makeChips("status",opts("status").filter(x=>x!=="NOT_YET_RELEASED"),statusLabel);
 }
 function openDetails(id){
  const a=anime.find(x=>x.malId===id);if(!a)return;const ep=episodeCount(a),w=watch(id);
@@ -73,7 +73,7 @@ function openDetails(id){
 }
 function reset(){
  ["search","yearMin","yearMax","epMin","epMax","durMin","durMax"].forEach(id=>$(id).value="");
- $("genre").querySelectorAll(".genre-chip").forEach(b=>{b.classList.remove("selected");b.setAttribute("aria-pressed","false")});["format","status","studio"].forEach(id=>$(id).selectedIndex=-1);
+ $("genre").querySelectorAll(".genre-chip").forEach(b=>{b.classList.remove("selected");b.setAttribute("aria-pressed","false")});["format","status","studio"].forEach(id=>$(id).querySelectorAll(".genre-chip").forEach(b=>{b.classList.remove("selected");b.setAttribute("aria-pressed","false")}));
  ["decade","watchFilter"].forEach(id=>$(id).value="");
  $("genreMode").value="any";$("sort").value="title";page=1;visibleCount=PAGE_SIZE;render();
 }
